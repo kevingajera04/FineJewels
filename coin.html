@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Coins| FineJewels</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Google Material Icons -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script&display=swap" rel="stylesheet" />
+
+    <style>
+        ul, li { margin: 0; padding: 0; list-style: none; }
+        html, body { margin: 0; padding: 0; height: 100%; background-color: #fbfdfd; }
+
+        /* Loader overlay */
+        #loadingSpinner {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #f7f8f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .diamondCon { width: 200px; height: 200px; position: relative; margin: auto; }
+        .diamond { width: 200px; height: 200px; position: relative; }
+        .diamond li {
+            position: absolute; width: 0; height: 0;
+            border-style: solid; opacity: 0; z-index: 100;
+            transition: 400ms ease;
+        }
+        .diamond li:nth-child(1) { border-width:20px 20px 0 20px; border-color:#a67c00 transparent transparent transparent; left:0; right:0; margin:auto; animation:triangle1 200ms 2.2s ease forwards, opacityPulse 2s 2.4s ease infinite; animation-fill-mode:forwards; }
+        .diamond li:nth-child(2) { border-width:0 20px 20px 20px; border-color:transparent transparent #a67c00; left:59px; animation:triangle2 200ms 1.8s ease forwards, opacityPulse 2s 2.4s ease infinite; animation-fill-mode:forwards; }
+        .diamond li:nth-child(3) { border-width:0 20px 20px 20px; border-color:transparent transparent #a67c00; right:59px; animation:triangle3 200ms 2s ease forwards, opacityPulse 2s 2.4s ease infinite; animation-fill-mode:forwards; }
+        .diamond li:nth-child(4) { border-width:20px 20px 0 20px; border-color:#9a6900 transparent transparent transparent; animation:triangle4 200ms 1.6s ease forwards, opacityPulse 2s 2.6s ease infinite; animation-fill-mode:forwards; right:59px; top:22px; }
+        .diamond li:nth-child(5) { border-width:20px 20px 0 20px; border-color:#b38e00 transparent transparent transparent; animation:triangle5 200ms 1.4s ease forwards, opacityPulse 2s 2.6s ease infinite; animation-fill-mode:forwards; left:59px; top:22px; position:absolute; }
+        .diamond li:nth-child(6) { border-width:0 20px 20px 20px; border-color:transparent transparent #8a7300; left:0; right:0; margin:auto; animation:triangle6 200ms 1.2s ease forwards, opacityPulse 2s 2.6s ease infinite; animation-fill-mode:forwards; }
+        .diamond li:nth-child(7) { border-width:20px 20px 0 20px; border-color:#c1a900 transparent transparent transparent; left:0; right:0; margin:auto; animation:triangle7 200ms 1s ease forwards, opacityPulse 2s 2.8s ease infinite; animation-fill-mode:forwards; }
+        .textCon {
+            width:200px; height:50px; position:absolute; top:0; text-align:center; line-height:50px;
+            font-size:30px; font-family:'Dancing Script', cursive; color:#fff; opacity:0;
+            animation:textAppear 500ms 2.4s ease forwards; user-select:none; left:0; right:0; margin:auto;
+        }
+        @keyframes triangle1 {0%{top:-50px;opacity:0;}100%{top:0;opacity:1;}}
+        @keyframes triangle2 {0%{top:-50px;opacity:0;}100%{top:1px;opacity:1;}}
+        @keyframes triangle3 {0%{top:-50px;opacity:0;}100%{top:1px;opacity:1;}}
+        @keyframes triangle4 {0%{right:59px;top:-33px;opacity:0;}100%{right:59px;top:22px;opacity:1;}}
+        @keyframes triangle5 {0%{left:59px;top:-33px;opacity:0;}100%{left:59px;top:22px;opacity:1;}}
+        @keyframes triangle6 {0%{top:-33px;opacity:0;}100%{top:23px;opacity:1;}}
+        @keyframes triangle7 {0%{top:-10px;opacity:0;}100%{top:44px;opacity:1;}}
+        @keyframes opacityPulse {0%{opacity:1;}50%{opacity:0.3;}100%{opacity:1;}}
+        @keyframes textAppear {0%{top:0;opacity:0;}100%{top:70px;opacity:1;}}
+
+        /* Hide page content initially */
+        #pageContent {
+            opacity: 0;
+            transition: opacity 0.6s ease;
+            background: #f8fafc;
+            min-height: 100vh;
+            box-sizing: border-box;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            color: #222;
+        }
+        #pageContent.visible { opacity: 1; }
+
+        /* Existing styling */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1a1a1a; }
+        .navbar { background: #fff; border-bottom: 1px solid #eee; padding: 1rem 2rem; }
+        .navbar-brand { font-weight: 700; font-size: 1.8rem; color: #222; letter-spacing: 2px; }
+        .nav-link { color: #555 !important; font-weight: 600; padding: 0 1rem; transition: color 0.3s ease; }
+        .nav-link.active, .nav-link:hover { color: #a67c00 !important; }
+        .product-card { border: none; border-radius: 10px; background: #fff; box-shadow: 0 0 15px rgba(166,124,0,0.15); margin-bottom: 2.5rem; transition: transform 0.3s, box-shadow 0.3s; display: flex; flex-direction: column; }
+        .product-card:hover { transform: translateY(-6px); box-shadow: 0 6px 30px rgba(166,124,0,0.3); }
+        .product-card img { height: 220px; object-fit: contain; padding: 1.2rem; border-radius: 10px 10px 0 0; background: #fffefb; }
+        .product-title { color: #a67c00; font-weight: 700; font-size: 1.15rem; margin: 1rem 1.5rem 0.25rem; }
+        .product-desc { color: #6e6e6e; font-size: 0.92rem; margin: 0 1.5rem 1rem; min-height: 48px; }
+        .product-price { font-weight: 700; font-size: 1.1rem; color: #a67c00; margin: 0 1.5rem 1rem; }
+        .btn-outline-primary { border-color: #a67c00; color: #a67c00; font-weight: 600; margin: 0 1.5rem 1.5rem; transition: all 0.3s ease; }
+        .btn-outline-primary:hover { background-color: #a67c00; color: #fff; }
+        .cart-icon {
+            position: fixed; right: 40px; font-size: 1.9rem; color: #a67c00; background: #fff;
+            padding: 8px 12px; border-radius: 50%; box-shadow: 0 2px 12px rgba(166, 124, 0, 0.25);
+            cursor: pointer; transition: background-color 0.3s ease, color 0.3s ease; z-index: 5050;
+        }
+        .cart-icon:hover { background-color: #a67c00; color: #fff; box-shadow: 0 4px 20px rgba(166, 124, 0, 0.45); }
+        .badge-cart {
+            font-size: 1rem; background: #c18f00; color: #fff; border-radius: 50%; position: absolute;
+            top: -7px; right: -13px; padding: 2px 7px; line-height: 1; font-weight: 700;
+        }
+        .cart-modal {
+            position: fixed; top: 0; right: 0; height: 100%; background: #fffefb; box-shadow: -4px 0 20px rgba(166, 124, 0, 0.2);
+            z-index: 5060; display: none; flex-direction: column; width: 360px; max-width: 100vw;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        @media (max-width: 991px) { .cart-modal { width: 80vw; } }
+        @media (max-width: 575px) { .cart-modal { width: 100vw; left: 0; right: auto; box-shadow: none; } .product-card img { height: 32vw; border-radius: 10px 10px 0 0; } }
+        .cart-modal-header {
+            padding: 1rem; background: #a67c00; color: #fff; font-weight: 600; font-size: 1.25rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .close-cart-btn {
+            cursor: pointer; background: none; border: none; color: #fff; font-size: 1.7rem;
+            font-weight: 900; line-height: 1;
+        }
+        .cart-list { padding: 1rem 1.25rem; flex: 1 1 auto; overflow-y: auto; }
+        .cart-empty { text-align: center; color: #999; margin-top: 3rem; font-size: 1.15rem; font-style: italic; }
+        .cart-total, .cart-actions {
+            padding: 1.25rem 1.5rem; background: #fff9e0; font-weight: 700; font-size: 1.1rem;
+        }
+        .cart-actions button {
+            width: 100%; background-color: #a67c00; border: none; color: #fff; padding: 0.7rem;
+            font-weight: 700; font-size: 1.1rem; border-radius: 8px; cursor: pointer; transition: background-color 0.3s ease;
+        }
+        .cart-actions button:hover { background-color: #c18f00; }
+        .cart-product-row { display: flex; align-items: center; margin-bottom: 1.25rem; gap: 12px; }
+        .cart-product-img { width: 55px; height: 55px; object-fit: contain; border-radius: 10px; background: #fffefb; box-shadow: 0 1px 6px rgba(166, 124, 0, 0.15); }
+        .cart-product-name { flex-grow: 1; font-weight: 600; color: #555; }
+        .quantity-control { display: flex; align-items: center; gap: 6px; }
+        .quantity-btn {
+            border: none; background: #a67c00; color: #fff; padding: 0.2rem 0.6rem; border-radius: 7px;
+            font-size: 1.1rem; cursor: pointer; transition: background-color 0.3s ease;
+        }
+        .quantity-btn:hover { background-color: #c18f00; }
+    </style>
+</head>
+<body>
+
+    <!-- Loader overlay -->
+    <div id="loadingSpinner">
+        <div class="diamondCon">
+            <ul class="diamond">
+                <li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+            </ul>
+            <div class="textCon">FineJewels</div>
+        </div>
+    </div>
+
+    <!-- Main page content is wrapped for loader animation reveal -->
+    <div id="pageContent">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="index.html">FineJewels</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false"
+                    aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
+                    <ul class="navbar-nav mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="necklace.html">Necklaces</a></li>
+                        <li class="nav-item"><a class="nav-link" href="rings.html">Rings</a></li>
+                        <li class="nav-item"><a class="nav-link" href="bracelet.html">Bracelet</a></li>
+                        <li class="nav-item"><a class="nav-link" href="bangles.html">Bangles</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="coin.html">Coin</a></li>
+                        <li class="nav-item"><a class="nav-link" href="watch.html">Watch</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Cart Icon -->
+        <div
+            class="cart-icon"
+            onclick="toggleCart(true)"
+            aria-label="Open cart"
+            tabindex="0"
+            role="button"
+        >
+            <span class="material-icons">shopping_cart</span>
+            <span class="badge-cart" id="cartCount">0</span>
+        </div>
+
+        <div class="container mb-3">
+            <h2 style="font-weight: bold; color: #a67c00;">Coins</h2>
+            <hr />
+        </div>
+
+        <!-- Product Grid -->
+        <div class="container">
+            <div class="row">
+                <div class="col-12 col-sm-6 col-md-4 d-flex">
+                    <div class="card product-card flex-fill">
+                        <img
+                            src="https://img.tatacliq.com/images/i17//437Wx649H/MP000000022323504_437Wx649H_202405190157001.jpeg"
+                            class="img-fluid"
+                            alt="Radha-Krishna 24K Gold Coin"
+                        />
+                        <div class="card-body d-flex flex-column">
+                            <div class="product-title">Radha-Krishna 24K Gold Coin</div>
+                            <div class="product-desc">
+                            </div>
+                            <div class="product-price mb-2">₹158,800</div>
+                            <button
+                                class="btn btn-outline-primary mt-auto add-to-cart-btn"
+                                data-id="1"
+                                data-name="Radha-Krishna 24K Gold Coin"
+                                data-price="158800"
+                                data-img="https://img.tatacliq.com/images/i17//437Wx649H/MP000000022323504_437Wx649H_202405190157001.jpeg"
+                            >
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 d-flex">
+                    <div class="card product-card flex-fill">
+                        <img
+                            src="https://haimee.in/wp-content/uploads/2025/08/EO020-scaled.webp"
+                            class="img-fluid"
+                            alt="Ancient Greek Coin"
+                        />
+                        <div class="card-body d-flex flex-column">
+                            <div class="product-title">Ancient Greek Coin</div>
+                            <div class="product-desc"></div>
+                            <div class="product-price mb-2">₹350,500</div>
+                            <button
+                                class="btn btn-outline-primary mt-auto add-to-cart-btn"
+                                data-id="2"
+                                data-name="Ancient Greek Coin"
+                                data-price="350500"
+                                data-img="https://haimee.in/wp-content/uploads/2025/08/EO020-scaled.webp"
+                            >
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 d-flex">
+                    <div class="card product-card flex-fill">
+                        <img
+                            src="https://m.media-amazon.com/images/I/615UjZXVbnL._AC_UY1100_.jpg"
+                            class="img-fluid"
+                            alt="Lakshmiji Coin"
+                        />
+                        <div class="card-body d-flex flex-column">
+                            <div class="product-title">Lakshmiji Coin</div>
+                            <div class="product-desc">
+                                
+                            </div>
+                            <div class="product-price mb-2">₹99,900</div>
+                            <button
+                                class="btn btn-outline-primary mt-auto add-to-cart-btn"
+                                data-id="3"
+                                data-name="Lakshmiji Coin"
+                                data-price="99900"
+                                data-img="https://m.media-amazon.com/images/I/615UjZXVbnL._AC_UY1100_.jpg"
+                            >
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Add more products here -->
+            </div>
+        </div>
+
+        <!-- Cart Modal -->
+        <div class="cart-modal" id="cartModal" role="dialog" aria-modal="true" aria-labelledby="cartModalLabel">
+            <div class="cart-modal-header">
+                <span id="cartModalLabel">Cart</span>
+                <button class="close-cart-btn" aria-label="Close cart" onclick="toggleCart(false)">&times;</button>
+            </div>
+            <div class="cart-list" id="cartList"></div>
+            <div class="cart-total" id="cartTotal"></div>
+            <div class="cart-actions">
+                <button class="btn btn-success" onclick="alert('Checkout process here')">Checkout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap and Script -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Loader logic: 2.8s then hide loader and reveal content
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.getElementById('loadingSpinner').style.display = 'none';
+                document.getElementById('pageContent').classList.add('visible');
+            }, 2800);
+        });
+
+        // Cart JS
+        let cart = [];
+        function toggleCart(show) {
+            document.getElementById('cartModal').style.display = show ? 'flex' : 'none';
+            if (show) updateCartDisplay();
+        }
+        function addToCart(id, name, price, img) {
+            let item = cart.find(x => x.id == id);
+            if (item) item.qty++; else cart.push({ id, name, price, img, qty: 1 });
+            updateCartCount();
+        }
+        function removeFromCart(id) {
+            cart = cart.filter(x => x.id != id);
+            updateCartCount();
+            updateCartDisplay();
+        }
+        function changeQuantity(id, up) {
+            let item = cart.find(x => x.id == id);
+            if (item) {
+                item.qty += up ? 1 : -1;
+                if (item.qty < 1) removeFromCart(id);
+            }
+            updateCartCount();
+            updateCartDisplay();
+        }
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.reduce((a,b) => a + b.qty, 0);
+        }
+        function updateCartDisplay() {
+            let cartList = document.getElementById('cartList');
+            let cartTotal = document.getElementById('cartTotal');
+            if (cart.length === 0) {
+                cartList.innerHTML = '<div class="cart-empty">Your cart is empty</div>';
+                cartTotal.textContent = '';
+                return;
+            }
+            let html = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += item.qty * item.price;
+                html += `
+                    <div class="cart-product-row">
+                        <img src="${item.img}" class="cart-product-img" alt="${item.name}" />
+                        <span class="cart-product-name">${item.name}</span>
+                        <div class="quantity-control">
+                            <button class="quantity-btn" onclick="changeQuantity(${item.id},false)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="quantity-btn" onclick="changeQuantity(${item.id},true)">+</button>
+                        </div>
+                        <span>&nbsp;₹${item.price * item.qty}</span>
+                        <button class="btn btn-link btn-sm text-danger ms-2" onclick="removeFromCart(${item.id})" aria-label="Remove ${item.name} from cart">&times;</button>
+                    </div>
+                `;
+            });
+            cartList.innerHTML = html;
+            cartTotal.textContent = 'Total: ₹' + total;
+        }
+        window.onload = function () {
+            document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    let id = this.getAttribute('data-id');
+                    let name = this.getAttribute('data-name');
+                    let price = parseInt(this.getAttribute('data-price'));
+                    let img = this.getAttribute('data-img');
+                    addToCart(id, name, price, img);
+                });
+            });
+        };
+    </script>
+</body>
+</html>
